@@ -1,0 +1,32 @@
+{
+  "name": "confluxkit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The complete developer toolkit for Conflux eSpace — MCP server, webhook relay, SDK, and scaffolding in one install.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces --if-present",
+    "test:mcp": "npm run test -w packages/mcp",
+    "test:sdk": "npm run test -w packages/sdk",
+    "test:react": "npm run test -w packages/react",
+    "test:webhook": "npm run test -w packages/webhook",
+    "test:e2e": "npm run test:e2e -w packages/cli",
+    "lint": "eslint packages/*/src/**/*.ts",
+    "clean": "rm -rf packages/*/dist",
+    "start": "npm run start -w packages/mcp",
+    "demo": "node demo/run-demo.js",
+    "demo:sdk": "node demo/run-demo.js --sdk",
+    "demo:mcp": "node demo/run-demo.js --mcp",
+    "demo:webhook": "node demo/run-demo.js --webhook",
+    "demo:scaffold": "node demo/run-demo.js --scaffold"
+  },
+  "keywords": ["conflux", "espace", "mcp", "webhook", "sdk", "developer-tools", "web3"],
+  "author": "Nosakhare Jesuorobo <najnomics@github.com>",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

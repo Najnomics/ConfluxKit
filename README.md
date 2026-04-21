@@ -14,7 +14,7 @@ ConfluxKit ships four composable layers:
 
 2. **Webhook Relay** (`@confluxkit/webhook`) — A lightweight event relay service that subscribes to Conflux eSpace contract events via RPC and forwards them to any HTTP endpoint, Telegram bot, Discord webhook, or Slack channel. No infrastructure required — run it as a single Node.js process or deploy to Railway in one command. Wire it into SponsorVault for automatic balance alerts, or into any dApp for real-time event notifications.
 
-3. **SDK + React Hooks** (`@confluxkit/sdk`, `@confluxkit/react`) — Typed TypeScript clients for dForce, SHUI Finance, Gas Sponsorship (`SponsorWhitelistControl`), and AxCNH/USDT0 token operations. Six production-ready React hooks: `useConfluxVault`, `useGasSponsor`, `useAxCNH`, `useSFX`, `useDForce`, `useConfluxNetwork`.
+3. **SDK + React Hooks** (`@confluxkit/sdk`, `@confluxkit/react`) — Typed TypeScript clients for dForce, SHUI Finance, Gas Sponsorship (`SponsorWhitelistControl`), and AxCNH/USDT0 token operations. Six production-ready React hooks: `useGasSponsor`, `useAxCNH`, `useDForce`, `useSFX`, `usePythPrice`, `useConfluxNetwork`.
 
 4. **CLI Scaffold** (`create-conflux-app`) — One command generates a complete Conflux eSpace project: Hardhat/Foundry contracts, Next.js frontend, MCP server config, webhook relay config, and all `.env` variables pre-populated with correct addresses.
 
@@ -95,11 +95,11 @@ The `@confluxkit/webhook` package is a zero-infrastructure event relay. Configur
 }
 ```
 
-Run `npx conflux-relay start` and events start flowing. The relay handles Conflux's Tree-Graph block ordering correctly — no phantom events from uncle blocks. Persistent queue with retry on destination failure. Supports Telegram, Discord, Slack, generic HTTP webhook, and email (via SendGrid).
+Run `npx conflux-relay start` and events start flowing. The relay handles Conflux's Tree-Graph block ordering correctly — no phantom events from uncle blocks. In-memory retry queue with exponential backoff on destination failure. Supports Telegram, Discord, Slack, generic HTTP webhook, and email (via SendGrid).
 
 **Layer 3 — SDK + React Hooks (addresses problem #3).**
 
-Typed TypeScript clients and React hooks that make Gas Sponsorship a 5-line integration instead of a 50-line raw ABI nightmare. Every hook is wagmi v2 compatible and works with Fluent Wallet and MetaMask on Conflux eSpace.
+Typed TypeScript clients and React hooks that make Gas Sponsorship a 5-line integration instead of a 50-line raw ABI nightmare. Every hook uses ethers.js v6 and works with any injected provider (Fluent Wallet, MetaMask) on Conflux eSpace.
 
 **Layer 4 — CLI Scaffold (addresses problem #4).**
 
@@ -123,12 +123,14 @@ The MCP server is a category-defining feature that no other Web3 chain has. Any 
 ### Distribution
 
 **Phase 1 — Hackathon (now → April 20):**
+
 - All packages published to npm under `@confluxkit/` scope
 - MCP server live and testable with Claude Code
 - Three internal projects using ConfluxKit as their foundation
 - Submit to Global Hackfest 2026 targeting Main Award + Best Developer Tool
 
 **Phase 2 — Ecosystem adoption (Month 1–2):**
+
 - Apply for Conflux Ecosystem Grants (developer tooling is highest-priority category)
 - Submit ConfluxKit MCP server to the official MCP server registry (modelcontextprotocol.io)
 - Open PR to Conflux official documentation to list ConfluxKit as the recommended developer toolkit
@@ -136,6 +138,7 @@ The MCP server is a category-defining feature that no other Web3 chain has. Any 
 - Reach out to cfxdevkit maintainers for potential merger or official integration
 
 **Phase 3 — Standard tooling (Month 3–6):**
+
 - Coordinate with Conflux Foundation for inclusion in official onboarding documentation
 - Add ConfluxKit MCP server to Claude Code's recommended MCP server list
 - Hardhat plugin release for teams preferring Hardhat over Foundry
@@ -144,7 +147,7 @@ The MCP server is a category-defining feature that no other Web3 chain has. Any 
 ### Key Metrics
 
 | Metric | 30-Day Target | 90-Day Target |
-|--------|--------------|---------------|
+| --- | --- | --- |
 | npm installs (`create-conflux-app`) | 100 | 1,000 |
 | MCP server active connections | 20 | 200 |
 | Webhook relay deployments | 10 | 100 |
@@ -164,10 +167,10 @@ ConfluxKit is entirely about making Conflux eSpace's unique features accessible 
 - [x] **Gas Sponsorship** — `SponsorWhitelistControl` at `0x0888000000000000000000000000000000000001` is the most prominent Conflux-specific feature in the entire SDK. The MCP server's `get_gas_sponsorship_setup()` tool call is the primary reason developers will install ConfluxKit — it turns a 2-day integration into a 5-minute one. The `useGasSponsor()` React hook and `SponsorManagerClient` TypeScript class are built around this built-in.
 - [x] **Built-in Contracts** — Deep integration with both Conflux built-in contracts:
   - `SponsorWhitelistControl` (`0x0888...0001`) — Gas Sponsorship management; the MCP server exposes its full ABI and usage patterns as tool calls
-  - `Staking` (`0x0888...0002`) — Native CFX staking data; exposed via `useConfluxStaking()` React hook and `get_staking_apy()` MCP tool
+  - `Staking` (`0x0888...0002`) — Native CFX staking data; exposed via `get_staking_apy()` MCP tool and `StakingABI` in the SDK
 - [x] **Partner Integrations:**
-  - **Pyth Network** — `get_pyth_feed_id()` MCP tool returns verified Pyth price feed IDs for all Conflux eSpace assets; `usePythPrice()` React hook fetches real-time prices using `@pythnetwork/pyth-evm-js`; eliminates the most common Pyth integration mistake (wrong feed ID)
-  - **dForce Unitus** — Full ABI and address exposed via `get_contract_abi("dForceUnitus")` MCP tool; `dForceClient` TypeScript class and `useDForce()` React hook pre-built
+  - **Pyth Network** — `get_pyth_feed_id()` MCP tool returns verified Pyth price feed IDs for Conflux eSpace assets (CFX/USD, USDT/USD, AxCNH/CNH, ETH/USD, BTC/USD); `usePythPrice()` React hook fetches real-time prices from the on-chain Pyth oracle; eliminates the most common Pyth integration mistake (wrong feed ID)
+  - **dForce Unitus** — Full ABI and address exposed via `get_contract_abi("dForceUnitus")` MCP tool; `DForceClient` TypeScript class and `useDForce()` React hook pre-built
   - **SHUI Finance** — sFX staking ABI and address via MCP server; `SHUIClient` and `useSFX()` hook pre-built
   - **AFlux (Eliza AI Framework)** — MCP server includes `scaffold_conflux_project("ai-agent")` which generates an AFlux-based project template; ConfluxKit is the bridge between AI agent development and Conflux eSpace DeFi protocols
 
@@ -176,13 +179,12 @@ ConfluxKit is entirely about making Conflux eSpace's unique features accessible 
 ## Features
 
 - **MCP server with 8 tool calls** — Full Conflux eSpace developer context for Claude Code, Cursor, and any MCP-compatible AI tool; eliminates hallucinated addresses and wrong built-in contract usage
-- **Zero-config webhook relay** — Subscribe to any Conflux eSpace contract event and relay to Telegram, Discord, Slack, HTTP webhook, or email; Tree-Graph-aware event ordering; persistent retry queue
+- **Zero-config webhook relay** — Subscribe to any Conflux eSpace contract event and relay to Telegram, Discord, Slack, HTTP webhook, or email (SendGrid); deduplication via txHash+logIndex to prevent uncle block duplicates; in-memory retry queue with exponential backoff
 - **`create-conflux-app` CLI** — One command generates a complete project with correct chain configs, verified addresses, MCP server config, and webhook relay config; from zero to running testnet in 3 minutes
 - **`useGasSponsor()` React hook** — Real-time sponsor balance, runway projection, and `fund()` action; turns Gas Sponsorship from a 2-day integration into a single import
-- **`SponsorManagerClient` TypeScript class** — Typed Gas Sponsorship management: `deploy()`, `fund()`, `addToWhitelist()`, `removeFromWhitelist()`, `getRunway()`, `pause()`, `resume()`
-- **Typed SDK for dForce, SHUI, AxCNH, USDT0** — Every major Conflux eSpace protocol pre-wrapped with TypeScript types; no ABI hunting, no address guessing
-- **Pyth price feed integration** — `usePythPrice(assetPair)` React hook and `get_pyth_feed_id()` MCP tool with verified feed IDs for all Conflux eSpace assets
-- **GeckoTerminal SDK integration** — `useDEXPool(poolAddress)` hook provides live DEX price, volume, and liquidity data via `@cfxdevkit/services` GeckoTerminal SDK
+- **`SponsorManagerClient` TypeScript class** — Typed Gas Sponsorship management: `fund()`, `setSponsorForGas()`, `setSponsorForCollateral()`, `addToWhitelist()`, `removeFromWhitelist()`, `getRunway()`, `getSponsorInfo()`
+- **Typed SDK for dForce, SHUI, AxCNH, USDT0** — Every major Conflux eSpace protocol pre-wrapped with TypeScript types via `DForceClient`, `SHUIClient`, and `TokenClient` classes; no ABI hunting, no address guessing
+- **Pyth price feed integration** — `usePythPrice(feedId)` React hook and `get_pyth_feed_id()` MCP tool with verified feed IDs for CFX/USD, USDT/USD, AxCNH/CNH, ETH/USD, BTC/USD
 - **Hardhat Ignition + Foundry templates** — Pre-configured deployment scripts for Conflux eSpace testnet and mainnet; one command deploys and verifies
 
 ---
@@ -190,12 +192,12 @@ ConfluxKit is entirely about making Conflux eSpace's unique features accessible 
 ## Technology Stack
 
 - **MCP Server:** Node.js 20, TypeScript, `@modelcontextprotocol/sdk` — implements the full MCP tool call protocol; runs as a local stdio process compatible with Claude Code and Cursor
-- **Webhook Relay:** Node.js 20, TypeScript, `ethers.js` v6 (event subscription), Bull (Redis-backed retry queue), `node-telegram-bot-api`, `axios` (HTTP delivery)
+- **Webhook Relay:** Node.js 20, TypeScript, `ethers.js` v6 (event subscription), in-memory retry queue with exponential backoff, `axios` (HTTP delivery to Telegram, Discord, Slack, SendGrid, generic webhooks)
 - **SDK:** TypeScript 5, Viem v2, Ethers.js v6 compatibility layer — `@confluxkit/sdk` published to npm
-- **React Hooks:** React 18, Wagmi v2, TanStack Query v5 — `@confluxkit/react` published to npm
+- **React Hooks:** React 18, ethers.js v6 — `@confluxkit/react` published to npm; works with any injected provider (MetaMask, Fluent Wallet)
 - **CLI:** Node.js 20, Commander.js, Inquirer.js, degit — `create-conflux-app` published to npm
 - **Contracts (examples):** Solidity ^0.8.24, Hardhat with Ignition, Foundry — `@confluxkit/contracts` as Forge library
-- **cfxdevkit integration:** `@cfxdevkit/core`, `@cfxdevkit/services` (GeckoTerminal SDK, Swappi DEX), `@cfxdevkit/wallet` (session keys, transaction batching)
+- **cfxdevkit compatible:** Designed to work alongside `@cfxdevkit/core` and `@cfxdevkit/services` — ConfluxKit is a higher-level layer, not a replacement
 - **Conflux-Specific:** `SponsorWhitelistControl` ABI, `Staking` ABI, Conflux eSpace mainnet/testnet viem chain objects, ConfluxScan API for contract verification
 - **Testing:** Jest (MCP server tool call tests), Vitest (SDK unit tests), React Testing Library (hook tests), Foundry (contract tests)
 - **CI/CD:** GitHub Actions — lint, test, build on PR; automated npm publish on version tag; MCP server integration test against Claude Code
@@ -222,6 +224,7 @@ cd my-project
 ```
 
 The CLI prompts you through project type, feature selection, and automatically:
+
 - Generates project structure with correct chain configs
 - Creates `conflux-hooks.json` for webhook relay
 - Creates `.cursor/mcp.json` or `claude_desktop_config.json` for MCP server
@@ -338,7 +341,7 @@ npm run test:e2e
 
 1. Install ConfluxKit: `npm install -g @confluxkit/mcp`
 
-2. Add to your Claude Code config (`~/.claude/claude_desktop_config.json`):
+1. Add to your Claude Code config (`~/.claude/claude_desktop_config.json`):
 
 ```json
 {
@@ -351,11 +354,11 @@ npm run test:e2e
 }
 ```
 
-3. Restart Claude Code. The MCP server is now active.
+1. Restart Claude Code. The MCP server is now active.
 
-4. Ask Claude Code naturally:
+1. Ask Claude Code naturally:
 
-```
+```text
 "Set up Gas Sponsorship for my FlowCNH contract at 0xABC..."
 → Claude calls get_gas_sponsorship_setup("0xABC...") and returns a complete setup script
 
@@ -414,7 +417,7 @@ npm run test:e2e
 }
 ```
 
-2. Start the relay:
+1. Start the relay:
 
 ```bash
 npx conflux-relay start
@@ -424,12 +427,7 @@ npx conflux-relay start
 # → Relay running. Press Ctrl+C to stop.
 ```
 
-3. Deploy to Railway (optional, for 24/7 relay):
-
-```bash
-npx conflux-relay deploy --platform railway
-# → Deployed to https://your-relay.railway.app
-```
+For 24/7 operation, deploy the relay process to any Node.js hosting platform (Railway, Render, or a VPS). The relay is a single long-running Node.js process with no external dependencies.
 
 ### Using the React Hooks
 
@@ -460,26 +458,27 @@ function MyDApp() {
 ### Using the TypeScript SDK
 
 ```typescript
-import { SponsorManagerClient, dForceClient } from '@confluxkit/sdk';
+import { SponsorManagerClient, DForceClient } from '@confluxkit/sdk';
 
-// Deploy and configure Gas Sponsorship for your contract
+// Configure Gas Sponsorship for your contract
 const sponsor = new SponsorManagerClient({
   rpcUrl: 'https://evm.confluxrpc.com',
   privateKey: process.env.PRIVATE_KEY,
 });
 
-const vault = await sponsor.deploy({
-  contractAddress: '0xYourDApp',
-  initialFundCFX: 5000,
-  gasLimitPerTx: 500_000,
-  whitelistMode: 'ALL',
-});
+// Fund gas sponsorship — deposit 10 CFX
+const txHash = await sponsor.fund('0xYourDApp', '10');
+console.log(`Sponsor funded: ${txHash}`);
 
-console.log(`Sponsor deployed: ${vault.address}`);
-console.log(`Runway: ${await vault.getRunway()} days`);
+// Check runway
+const days = await sponsor.getRunway('0xYourDApp', 0.001, 100);
+console.log(`Runway: ${days} days`);
+
+// Whitelist all users
+await sponsor.addToWhitelist('0xYourDApp', ['0x0000000000000000000000000000000000000000']);
 
 // Query dForce rates
-const dforce = new dForceClient({ rpcUrl: 'https://evm.confluxrpc.com' });
+const dforce = new DForceClient({ rpcUrl: 'https://evm.confluxrpc.com' });
 const rates = await dforce.getMarketRates('USDT0');
 console.log(`Supply APY: ${rates.supplyAPY}% · Borrow APY: ${rates.borrowAPY}%`);
 ```
@@ -488,15 +487,15 @@ console.log(`Supply APY: ${rates.supplyAPY}% · Borrow APY: ${rates.borrowAPY}%`
 
 ## Demo
 
-- **Live Demo:** https://confluxkit.dev *(MCP server demo + interactive docs)*
-- **Demo Video:** [YouTube — ConfluxKit + MCP Server walkthrough](https://youtube.com/watch?v=TBD)
-- **Screenshots:** See `/demo/screenshots/` folder
+- **Demo Video:** [YouTube — ConfluxKit Demo](https://youtu.be/U6P8lNzqEAU)
+- **Slides:** [ConfluxKit Presentation](https://gamma.app/docs/The-complete-developer-toolkit-for-Conflux-eSpace-291yo4443bqhmb6)
+- **Terminal Demo:** Run `npm run demo` locally
 
 ---
 
 ## Architecture
 
-```
+```text
 ┌──────────────────────────────────────────────────────────────────────┐
 │                    AI Coding Tools (Layer 1)                          │
 │                                                                       │
@@ -567,9 +566,9 @@ console.log(`Supply APY: ${rates.supplyAPY}% · Borrow APY: ${rates.borrowAPY}%`
 **Key Design Decisions:**
 
 - **MCP server over a REST API.** A REST API would require developers to read docs and write integration code. An MCP server integrates directly into the developer's AI coding tool — the AI reads the tool catalog and calls ConfluxKit automatically when the developer describes what they want. The integration is invisible; the result is correct Conflux code appearing where incorrect Ethereum code used to be.
-- **Tree-Graph-aware webhook relay.** Conflux's parallel block structure means naive event subscription (treating every event log as canonical) produces duplicate and phantom events from uncle blocks. The relay deduplicates by epoch number, not block number — the correct Conflux-native approach. This is the hardest part of the webhook relay to get right and the most common mistake in Conflux event tooling.
+- **Tree-Graph-aware webhook relay.** Conflux's parallel block structure means naive event subscription (treating every event log as canonical) produces duplicate and phantom events from uncle blocks. The relay deduplicates by transaction hash + log index — ensuring each unique event is delivered exactly once regardless of block reorganization. This is the hardest part of the webhook relay to get right and the most common mistake in Conflux event tooling.
 - **Address registry as JSON, not hardcoded.** ConfluxKit's address registry (`packages/mcp/src/registry/addresses.json`) is a versioned JSON file, not hardcoded TypeScript constants. When protocol addresses change or new protocols are added, a single JSON edit updates the MCP server, SDK, and CLI scaffold simultaneously — no package rebuild required for address updates.
-- **cfxdevkit composability.** ConfluxKit uses `@cfxdevkit/core` for low-level RPC clients and `@cfxdevkit/services` for GeckoTerminal and Swappi integrations rather than reimplementing them. This positions ConfluxKit as a higher-level layer on top of cfxdevkit, not a competitor to it — increasing the chance of official Conflux Foundation endorsement.
+- **cfxdevkit composability.** ConfluxKit is designed as a higher-level layer on top of cfxdevkit, not a competitor to it. Teams using `@cfxdevkit/core` for low-level RPC clients can add ConfluxKit for higher-level abstractions (MCP, Gas Sponsorship SDK, webhook relay) — increasing the chance of official Conflux Foundation endorsement.
 
 ---
 
@@ -580,7 +579,7 @@ ConfluxKit ships as a library and developer tool, not as deployed protocol contr
 ### Testnet (Conflux eSpace Testnet — Chain ID: 71)
 
 | Contract | Address |
-|----------|---------|
+| --- | --- |
 | `SponsorManagerExample` | `0x...` (demo deployment) |
 | `ExampleVault` | `0x...` (demo deployment) |
 
@@ -596,7 +595,10 @@ ConfluxKit ships as a library and developer tool, not as deployed protocol contr
 - **MCP server cloud hosting** — Host ConfluxKit MCP server at a public URL so developers can connect without local installation; enables MCP integration in browser-based AI tools that don't support local stdio servers
 - **Webhook relay SaaS** — Hosted webhook relay at relay.confluxkit.dev where developers configure subscriptions via UI; no infrastructure required; monetized via usage tiers; free tier for hackathon participants
 - **ConfluxScan plugin** — Browser extension that injects ConfluxKit context (contract type, ABI, Gas Sponsorship status) into ConfluxScan contract pages; turns the block explorer into an interactive developer reference
-- **Known Limitations:** The MCP server's address registry is maintained manually — automated on-chain registry reads are planned for v2 to eliminate the need for manual updates when protocol addresses change. The webhook relay requires Redis for production retry queues; an in-memory fallback is included for development but is not suitable for production deployments without persistence. The `create-conflux-app` CLI uses static templates; more dynamic template generation based on feature selection is v2 scope.
+- **Wagmi v2 + TanStack Query hooks** — Rewrite React hooks to use wagmi v2 `useReadContract`/`useWriteContract` patterns and TanStack Query for caching; currently hooks use raw ethers.js with manual state management
+- **GeckoTerminal DEX integration** — `useDEXPool(poolAddress)` hook providing live DEX price, volume, and liquidity data via `@cfxdevkit/services` GeckoTerminal SDK
+- **Redis-backed persistent queue** — Replace the in-memory retry queue with Bull + Redis for production-grade webhook delivery that survives process restarts
+- **Known Limitations:** The MCP server's address registry is maintained manually — automated on-chain registry reads are planned for v2 to eliminate the need for manual updates when protocol addresses change. The webhook relay uses an in-memory retry queue — events are lost on process crash; Redis-backed persistence is planned for v2. The `create-conflux-app` CLI uses static templates; more dynamic template generation based on feature selection is v2 scope.
 
 ---
 
@@ -616,4 +618,4 @@ This project is licensed under the MIT License — see the [LICENSE](./LICENSE) 
 - **SHUI Finance** — For the sFX staking interface whose ABI the MCP server and SDK expose
 - **ConfluxBox team (SummerHackfest 2025)** — For setting the bar with a real-time dev dashboard that proved developer tooling wins prizes on Conflux; ConfluxKit is the next evolution of that vision
 - **Scaffold-ETH / create-eth-app teams** — Conceptual inspiration for the `create-conflux-app` CLI; ConfluxKit is an independent implementation with MCP-native features that have no equivalent in the Ethereum tooling ecosystem
-- **Wagmi / Viem teams** — For the TypeScript Ethereum client libraries that underpin the ConfluxKit SDK and React hooks
+- **ethers.js team** — For the TypeScript Ethereum client library that underpins the ConfluxKit SDK and React hooks

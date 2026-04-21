@@ -1,0 +1,13 @@
+{
+  "name": "confluxkit-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ConfluxKit interactive demo",
+  "scripts": {
+    "demo": "node run-demo.js",
+    "demo:sdk": "node run-demo.js --sdk",
+    "demo:mcp": "node run-demo.js --mcp",
+    "demo:webhook": "node run-demo.js --webhook",
+    "demo:scaffold": "node run-demo.js --scaffold"
+  }
+}

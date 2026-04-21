@@ -1,0 +1,28 @@
+{
+  "name": "@confluxkit/mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Conflux eSpace — gives AI coding tools full awareness of Conflux contracts, addresses, and patterns",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "confluxkit-mcp": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/cli.js",
+    "test": "jest --passWithNoTests",
+    "clean": "rm -rf dist"
+  },
+  "keywords": ["conflux", "mcp", "model-context-protocol", "ai", "developer-tools"],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.0",
+    "@types/jest": "^29.5.0",
+    "@types/node": "^20.0.0"
+  }
+}

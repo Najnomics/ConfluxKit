@@ -1,0 +1,23 @@
+{
+  "name": "@confluxkit/sdk",
+  "version": "1.0.0",
+  "description": "TypeScript SDK for Conflux eSpace — Gas Sponsorship, dForce, SHUI, AxCNH, USDT0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "jest --passWithNoTests",
+    "clean": "rm -rf dist"
+  },
+  "keywords": ["conflux", "espace", "sdk", "gas-sponsorship", "defi"],
+  "license": "MIT",
+  "dependencies": {
+    "ethers": "^6.13.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.0",
+    "@types/jest": "^29.5.0"
+  }
+}
